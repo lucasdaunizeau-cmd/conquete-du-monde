@@ -170,6 +170,8 @@
   }
   function captureBuilding(b, op, np) {
     const S = G.S;
+    // case rendue neutre (missile) : le bâtiment est détruit, personne ne le récupère
+    if (!np || !S.players[np]) { removeBuilding(b); return; }
     if (b.type === 'banque' && op) {
       const vp = S.players[op], share = vp.money / Math.max(1, vp.banks.length);
       vp.money -= share; S.players[np].money += share;
