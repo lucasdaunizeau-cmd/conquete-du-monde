@@ -1,0 +1,9 @@
+{
+  "name": "conquete-du-monde",
+  "version": "1.0.0",
+  "description": "Jeu de conquête de territoire en temps réel, solo et multijoueur avec code de partie",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
+}

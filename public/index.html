@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Conquête du monde</title>
+  <meta name="claude:search" content="Jeu de conquête de territoire en temps réel dans l'esprit d'OpenFront et Territorial.io, sur une carte du monde entier en relief réaliste avec 88 villes de départ. On grignote le territoire des bots case par case, on traverse les mers en bateau de débarquement, on pose usines, banques, bases, aéroports, ports et forts reliés par des routes où circulent voitures et camions d'argent. Interface minimale bleu nuit et orange avec une seule barre en bas.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="loading">CONQUÊTE · GÉNÉRATION DU RELIEF…</div>
+  <canvas id="map"></canvas>
+  <div id="alarm"></div>
+
+  <section id="menu" class="screen">
+    <header class="m-top">
+      <div class="logo"><span class="logo-i"><svg viewBox="0 0 24 24" width="30" height="30"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.5 9.5 8 11 4.5-1.5 8-6 8-11V5z"/><path fill="#0b1830" d="m12 6 1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z"/></svg></span><div><b>CONQUÊTE</b><b class="o">DU MONDE</b></div></div>
+      <div class="m-chips">
+        <div class="chip"><span class="ci">👤</span><div><small>Joueur</small><b id="mc-name"></b></div></div>
+        <div class="chip"><span class="ci">🏆</span><div><small>Parties gagnées</small><b id="mc-wins"></b></div></div>
+        <div class="chip"><span class="ci">🌍</span><div><small>Record de territoire</small><b id="mc-rec"></b></div></div>
+        <button class="icon-btn" id="m-set" title="Paramètres" aria-label="Paramètres"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L15 3.5h-4L10.6 6a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.8 1.7 1l.4 2.5h4l.4-2.5c.6-.2 1.2-.6 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
+      </div>
+    </header>
+    <div class="m-hero panel">
+      <div class="m-map"><canvas id="m-mapc"></canvas><span class="m-badge">88 villes · 88 joueurs</span></div>
+      <div class="m-side">
+        <div class="kick">Stratégie en temps réel</div>
+        <h1>CONQUÊTE<br><span>DU MONDE</span></h1>
+        <p>Grignotez le territoire de vos voisins case par case, faites tourner usines et banques, traversez les océans en bateau et affrontez 87 généraux pilotés par l'IA, seul ou avec vos amis.</p>
+        <button class="btn primary xl" id="m-new">▶&nbsp; NOUVELLE PARTIE</button>
+        <button class="btn xl hidden" id="m-cont">CONTINUER LA PARTIE</button>
+        <p class="m-note" id="m-note"></p>
+      </div>
+    </div>
+    <div class="m-cards">
+      <button class="m-card" data-go="solo"><span class="mi">▶</span><b>JOUER</b><small>Partie solo contre les bots</small></button>
+      <button class="m-card" data-go="mp"><span class="mi">👥</span><b>MULTIJOUEUR</b><small>Créer ou rejoindre avec un code</small></button>
+      <button class="m-card" data-go="tuto"><span class="mi">📖</span><b>TUTORIEL</b><small>Apprendre en 6 étapes</small></button>
+      <button class="m-card" data-go="rules"><span class="mi">ℹ</span><b>INSTRUCTIONS</b><small>Règles et bâtiments</small></button>
+      <button class="m-card" data-go="set"><span class="mi">⚙</span><b>PARAMÈTRES</b><small>Pseudo, difficulté, nuages</small></button>
+    </div>
+    <p class="m-foot">Sauvegarde automatique dans votre navigateur · Espace = pause · 1 à 9 = bâtiments · Échap = annuler</p>
+  </section>
+
+  <section id="mp" class="screen hidden">
+    <div class="panel mp-box">
+      <h2>Multijoueur</h2>
+      <div class="field"><label for="mp-name">Ton pseudo</label><input id="mp-name" maxlength="18" autocomplete="off"></div>
+      <div class="mp-cols">
+        <div class="mp-col">
+          <h3>Créer une partie</h3>
+          <p>Tu héberges la partie : un code est généré, donne-le à tes amis. Les places restantes sont prises par des bots.</p>
+          <div class="pk-diff"><small>Difficulté des bots</small><div><button class="pill" data-mpdiff="facile">Facile</button><button class="pill" data-mpdiff="normal">Normal</button><button class="pill" data-mpdiff="difficile">Difficile</button></div></div>
+          <button class="btn primary" id="mp-create">CRÉER LA PARTIE</button>
+        </div>
+        <div class="mp-col">
+          <h3>Rejoindre une partie</h3>
+          <p>Tape le code que ton ami t'a donné.</p>
+          <input id="mp-code" class="code-in" maxlength="6" placeholder="CODE" autocomplete="off" spellcheck="false">
+          <button class="btn primary" id="mp-join">REJOINDRE</button>
+        </div>
+      </div>
+      <p class="mp-msg" id="mp-msg"></p>
+      <p class="hint" id="mp-hint">Pour jouer ensemble, chaque ami doit pouvoir ouvrir ce jeu sur claude.ai : partage-le avec lui depuis le bouton Partager (un lien public ne suffit pas pour le multijoueur).</p>
+      <button class="btn ghost" id="mp-back">Retour</button>
+    </div>
+  </section>
+
+  <section id="lobby" class="screen hidden">
+    <div class="panel mp-box">
+      <h2>Salon de la partie</h2>
+      <div class="lb-code"><small>Code à donner à tes amis</small><div><b id="lo-code"></b><button class="btn" id="lo-copy">Copier</button></div></div>
+      <div class="field"><label for="lo-city">Ta ville de départ</label><select id="lo-city"></select></div>
+      <div class="lo-list" id="lo-list"></div>
+      <p class="mp-msg" id="lo-msg"></p>
+      <div class="pk-btns"><button class="btn ghost" id="lo-quit">Quitter</button><button class="btn primary" id="lo-start">LANCER LA PARTIE</button></div>
+    </div>
+  </section>
+
+  <section id="pick" class="screen hidden">
+    <div class="pk-panel">
+      <div class="pk-l"><small>Ville de départ</small><div id="pk-city"></div></div>
+      <div class="pk-diff"><small>Difficulté</small><div><button class="pill" data-diff="facile">Facile</button><button class="pill" data-diff="normal">Normal</button><button class="pill" data-diff="difficile">Difficile</button></div></div>
+      <div class="pk-btns"><button class="btn ghost" id="pk-back">Retour</button><button class="btn" id="pk-rand">Au hasard</button><button class="btn primary" id="pk-go">JOUER</button></div>
+    </div>
+  </section>
+
+  <section id="hud" class="screen hidden">
+    <div id="lb" class="panel"></div>
+    <div id="msg"></div>
+    <div id="pop" class="panel hidden"></div>
+    <div id="bar" class="panel">
+      <div id="b-blds"></div>
+      <div class="b-row">
+        <div class="pillbox money" id="b-money"></div>
+        <div class="pillbox troops" id="b-troops"></div>
+        <label class="pillbox ratio" title="Part de vos soldats envoyée quand vous cliquez sur un territoire">
+          <span>Envoi</span><input type="range" id="b-r" min="5" max="100" step="5" value="30"><b id="b-rv">30 %</b><em id="b-rn"></em>
+        </label>
+        <div class="ctrl">
+          <button id="b-pause" title="Pause (Espace)"></button>
+          <button id="b-speed" title="Vitesse"></button>
+          <button id="b-help" title="Comment jouer">?</button>
+          <button id="b-home" title="Sauvegarder et revenir au menu">⌂</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="end" class="overlay hidden">
+    <div class="panel end-box">
+      <h2 id="end-t"></h2>
+      <p id="end-w" class="end-w"></p>
+      <div id="end-s"></div>
+      <div class="m-btns row"><button class="btn ghost" id="end-menu">Menu</button><button class="btn hidden" id="end-watch">Regarder la suite</button><button class="btn primary" id="end-again">Rejouer</button></div>
+    </div>
+  </div>
+
+  <div id="rules" class="overlay hidden">
+    <div class="panel rules-box">
+      <button class="pp-x" data-close aria-label="Fermer">✕</button>
+      <h2>Comment jouer</h2>
+      <ul>
+        <li><b>S'étendre et attaquer :</b> réglez « Envoi » dans la barre du bas puis cliquez sur la terre libre ou sur un voisin. Vos soldats avancent case par case ; le nombre affiché sur le front, ce sont les soldats qui restent dans l'attaque. Vous pouvez prendre juste un morceau de territoire.</li>
+        <li><b>Traverser la mer :</b> cliquez sur une côte de l'autre côté de l'eau : un bateau part de votre côte la plus proche avec vos soldats et débarque (3 bateaux en mer au maximum).</li>
+        <li><b>Qui gagne ?</b> Chaque case coûte des soldats, d'autant plus que l'ennemi en a beaucoup. Plus vous en envoyez, plus vous allez loin.</li>
+        <li><b>Soldats :</b> ils augmentent de plus en plus vite avec votre territoire, vos villes et vos bases militaires.</li>
+        <li><b>Argent :</b> il vient de votre territoire et de vos villes. Les usines et les ports envoient en plus des camions d'argent vers vos banques, par la route.</li>
+        <li><b>Banques :</b> sans banque, vous gardez au maximum 10K €. Votre argent est réparti à parts égales entre vos banques. Si l'ennemi prend la case d'une banque, il vole ce qu'elle contient. Améliorez-les pour stocker plus.</li>
+        <li><b>Bâtiments (touches 1 à 9) :</b> choisissez-en un dans la barre et cliquez sur votre territoire. Cliquez ensuite sur un de vos bâtiments pour l'améliorer, jusqu'au niveau 10 : il change d'allure aux niveaux 4, 7 et 10.</li>
+        <li><b>Multijoueur :</b> « Créer une partie » donne un code ; vos amis le tapent dans « Rejoindre ». Les autres villes sont jouées par des bots.</li>
+        <li><b>Navire de guerre :</b> il faut un port ; posez le navire sur l'eau près du port. Il coule les bateaux ennemis qui passent à sa portée et combat les navires ennemis.</li>
+        <li><b>Lance-missiles :</b> cliquez dessus, puis « Tirer » et visez un territoire ennemi. Il tire autant de missiles que son niveau. Chaque missile tue des soldats, détruit le terrain touché et abîme les bâtiments.</li>
+        <li><b>Défense antimissile :</b> elle intercepte les missiles qui visent la zone autour d'elle : un missile par niveau à chaque salve, puis elle se recharge en 15 s.</li>
+        <li><b>Bords de l'écran rouges :</b> on vous attaque. Contre-attaquez le même voisin pour annuler son attaque.</li>
+        <li><b>Victoire :</b> contrôlez 80 % des terres ou éliminez tout le monde.</li>
+      </ul>
+      <p class="hint">Espace : pause · Molette : zoom · Glisser : déplacer la carte · Clic droit ou Échap : annuler</p>
+    </div>
+  </div>
+
+  <div id="tuto" class="overlay hidden">
+    <div class="panel rules-box tuto-box2">
+      <button class="pp-x" data-close aria-label="Fermer">✕</button>
+      <div class="tu-step" id="tu-step"></div>
+      <h2 id="tu-t"></h2>
+      <p id="tu-p"></p>
+      <div class="tu-dots" id="tu-dots"></div>
+      <div class="pk-btns"><button class="btn ghost" id="tu-prev">Précédent</button><button class="btn primary" id="tu-next">Suivant</button></div>
+    </div>
+  </div>
+
+  <div id="settings" class="overlay hidden">
+    <div class="panel rules-box">
+      <button class="pp-x" data-close aria-label="Fermer">✕</button>
+      <h2>Paramètres</h2>
+      <div class="field"><label for="st-name">Pseudo</label><input id="st-name" maxlength="18" autocomplete="off"></div>
+      <div class="pk-diff"><small>Difficulté par défaut</small><div><button class="pill" data-stdiff="facile">Facile</button><button class="pill" data-stdiff="normal">Normal</button><button class="pill" data-stdiff="difficile">Difficile</button></div></div>
+      <label class="toggle"><input type="checkbox" id="st-clouds"> Afficher les nuages</label>
+      <div class="pk-btns" style="margin-top:16px"><button class="btn primary" data-close>Enregistrer</button></div>
+    </div>
+  </div>
+
+  <script src="js/geo.js"></script>
+  <script src="js/worlddata.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/terrain.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/room-ws.js"></script>
+  <script src="js/mp.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
